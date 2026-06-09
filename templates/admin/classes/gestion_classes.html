@@ -1,0 +1,340 @@
+{% extends "admin/base_admin.html" %}
+
+{% block page_title_nav %}Classes & Groupes{% endblock %}
+{% block nav_classes %}bg-blue-50 text-[#3b5bdb]{% endblock %}
+
+{% block content %}
+<style>
+  .manage-card { 
+    background: rgba(255,255,255,0.92); 
+    border: 1px solid rgba(65,105,225,0.14); 
+    border-radius: 16px; 
+    padding: 28px 32px; 
+    margin-bottom: 24px; 
+    box-shadow: 0 4px 24px rgba(45,79,214,0.06); 
+  } 
+  .manage-card-header { 
+    display: flex; 
+    align-items: center; 
+    gap: 14px; 
+    margin-bottom: 24px; 
+    padding-bottom: 18px; 
+    border-bottom: 1px solid rgba(65,105,225,0.10); 
+  } 
+  .manage-card-icon { 
+    width: 42px; height: 42px; 
+    border-radius: 10px; 
+    background: linear-gradient(135deg, #2d4fd6, #06b6d4); 
+    display: flex; align-items: center; justify-content: center; 
+    font-size: 18px; 
+    flex-shrink: 0; 
+  } 
+  .manage-card-title { 
+    font-family: 'Rajdhani', sans-serif; 
+    font-size: 18px; font-weight: 700; 
+    color: #0f1b3d; letter-spacing: 0.03em; 
+  } 
+  .manage-card-sub { 
+    font-size: 12.5px; color: #8a95b8; margin-top: 1px; 
+  } 
+  .manage-form-row { 
+    display: flex; 
+    align-items: flex-end; 
+    gap: 12px; 
+    margin-bottom: 20px; 
+    flex-wrap: wrap; 
+  } 
+  .manage-form-group { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 6px; 
+    flex: 1; 
+    min-width: 180px; 
+  } 
+  .manage-form-label { 
+    font-family: 'JetBrains Mono', monospace; 
+    font-size: 10px; letter-spacing: 0.10em; 
+    text-transform: uppercase; 
+    color: #8a95b8; 
+  } 
+  .manage-input, 
+  .manage-select { 
+    height: 42px; 
+    background: rgba(240,242,248,0.80); 
+    border: 1px solid rgba(65,105,225,0.18); 
+    border-radius: 10px; 
+    padding: 0 14px; 
+    font-family: 'DM Sans', sans-serif; 
+    font-size: 13.5px; 
+    color: #0f1b3d; 
+    outline: none; 
+    transition: border-color 0.15s, box-shadow 0.15s; 
+    width: 100%; 
+    appearance: none; 
+  } 
+  .manage-input:focus, 
+  .manage-select:focus { 
+    border-color: #2d4fd6; 
+    box-shadow: 0 0 0 3px rgba(45,79,214,0.10); 
+    background: #fff; 
+  } 
+  .manage-input::placeholder { color: #b0b8d4; }
+  
+  .manage-btn-create {
+    height: 42px;
+    padding: 0 24px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #2d4fd6, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border: none;
+    cursor: pointer;
+  }
+  .manage-btn-create:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(45,79,214,0.25);
+  }
+
+  .class-pill {
+    background: #fff;
+    border: 1px solid rgba(65,105,225,0.12);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .class-pill:hover {
+    border-color: #2d4fd6;
+    box-shadow: 0 4px 12px rgba(45,79,214,0.08);
+  }
+</style>
+
+<div class="space-y-6">
+
+  <!-- ════════════════════════════════════════════════════ -->
+  <!-- SECTION 1 : Gestion des Classes                     -->
+  <!-- ════════════════════════════════════════════════════ -->
+  <div class="manage-card">
+    <div class="manage-card-header">
+      <div class="manage-card-icon text-white">🎓</div>
+      <div>
+        <h2 class="manage-card-title">Gestion des Classes</h2>
+        <p class="manage-card-sub">Créer et gérer les années d'études</p>
+      </div>
+    </div>
+
+    <!-- Create class form -->
+    <form id="create-classe-form" class="manage-form-row">
+      {% csrf_token %}
+      <div class="manage-form-group">
+        <label class="manage-form-label">Nom de la classe</label>
+        <select name="nom" id="classe-nom" required class="manage-select">
+          <option value="">-- Choisir une année --</option>
+          <option value="1ère Année">1ère Année</option>
+          <option value="2ème Année">2ème Année</option>
+          <option value="3ème Année">3ème Année</option>
+          <option value="4ème Année">4ème Année</option>
+          <option value="5ème Année">5ème Année</option>
+        </select>
+      </div>
+      <button type="submit" class="manage-btn-create">+ Créer</button>
+    </form>
+
+    <!-- Classes list -->
+    <div id="classes-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-4">
+      {% for c in classes %}
+      <div class="class-pill">
+        <div class="text-2xl mb-1">🎓</div>
+        <div class="font-bold text-[#0f1b3d] text-sm">{{ c.nom }}</div>
+        <div class="text-[11px] text-[#8a95b8] mt-1">{{ c.groupes.count }} groupe{{ c.groupes.count|pluralize }}</div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-gray-400 col-span-full text-center py-4">Aucune classe créée.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════ -->
+  <!-- SECTION 2 : Gestion des Groupes                     -->
+  <!-- ════════════════════════════════════════════════════ -->
+  <div class="manage-card">
+    <div class="manage-card-header">
+      <div class="manage-card-icon text-white">👥</div>
+      <div>
+        <h2 class="manage-card-title">Gestion des Groupes</h2>
+        <p class="manage-card-sub">Créer des groupes par classe</p>
+      </div>
+    </div>
+
+    <!-- Create groupe form -->
+    <form id="create-groupe-form" class="manage-form-row">
+      {% csrf_token %}
+      <div class="manage-form-group">
+        <label class="manage-form-label">Classe</label>
+        <select name="classe_id" id="groupe-classe" required class="manage-select">
+          <option value="">-- Choisir une classe --</option>
+          {% for c in classes %}
+          <option value="{{ c.id }}">{{ c.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="manage-form-group">
+        <label class="manage-form-label">Nom du groupe</label>
+        <input type="text" name="nom" id="groupe-nom" required placeholder="Ex: Groupe A" class="manage-input">
+      </div>
+      <button type="submit" class="manage-btn-create">+ Créer</button>
+    </form>
+
+    <!-- Groupes list -->
+    <div id="groupes-list" class="overflow-x-auto mt-4">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50/50 text-[#8a95b8]">
+          <tr>
+            <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">Groupe</th>
+            <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">Classe</th>
+            <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">Étudiants</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100" id="groupes-tbody">
+          {% for g in groupes %}
+          <tr class="hover:bg-blue-50/30 transition-colors">
+            <td class="px-4 py-3 font-bold text-[#0f1b3d]">{{ g.nom }}</td>
+            <td class="px-4 py-3 text-[#555555]">{{ g.classe.nom }}</td>
+            <td class="px-4 py-3 text-[#8a95b8]">{{ g.members.count }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="px-4 py-6 text-center text-gray-400">Aucun groupe créé.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════ -->
+  <!-- SECTION 3 : Affectation Utilisateurs                -->
+  <!-- ════════════════════════════════════════════════════ -->
+  <div class="manage-card">
+    <div class="manage-card-header">
+      <div class="manage-card-icon text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+      </div>
+      <div>
+        <h2 class="manage-card-title">Affectation des Étudiants</h2>
+        <p class="manage-card-sub">Assigner chaque étudiant à un groupe</p>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50/50 text-[#8a95b8]">
+            <tr>
+              <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">#</th>
+              <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">Étudiant</th>
+              <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">Email</th>
+              <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">Groupe actuel</th>
+              <th class="px-4 py-3 text-left font-medium text-[10px] uppercase tracking-wider font-mono">Affecter</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for u in users %}
+            <tr class="hover:bg-blue-50/30 transition-colors">
+              <td class="px-4 py-3 text-[#8a95b8]">{{ u.id }}</td>
+              <td class="px-4 py-3 font-bold text-[#0f1b3d]">{{ u.first_name }} {{ u.last_name }}</td>
+              <td class="px-4 py-3 text-[#555555]">{{ u.email }}</td>
+              <td class="px-4 py-3">
+                {% if u.groupe %}
+                <span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-blue-100/50 text-blue-700">{{ u.groupe.nom }} — {{ u.groupe.classe.nom }}</span>
+                {% else %}
+                <span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-gray-100/80 text-gray-500">Non affecté</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <select id="groupe-select-{{ u.id }}" class="manage-select !h-9 !text-xs !w-48">
+                    <option value="">-- Aucun --</option>
+                    {% for g in groupes %}
+                    <option value="{{ g.id }}" {% if u.groupe_id == g.id %}selected{% endif %}>{{ g.classe.nom }} — {{ g.nom }}</option>
+                    {% endfor %}
+                  </select>
+                  <button onclick="affecterGroupe({{ u.id }})" class="manage-btn-create !h-9 !px-4 !text-xs">
+                    Affecter
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="px-4 py-6 text-center text-gray-400">Aucun étudiant.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Create Classe ──
+document.getElementById('create-classe-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const nom = document.getElementById('classe-nom').value;
+  if (!nom) return;
+  fetch('{% url "api_classes_list" %}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify({ nom: nom })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) { showToast('Classe créée.'); setTimeout(() => location.reload(), 600); }
+    else { showToast(data.message || 'Erreur.', 'error'); }
+  })
+  .catch(() => showToast('Erreur réseau.', 'error'));
+});
+
+// ── Create Groupe ──
+document.getElementById('create-groupe-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const classe_id = document.getElementById('groupe-classe').value;
+  const nom = document.getElementById('groupe-nom').value;
+  if (!classe_id || !nom) return;
+  fetch('{% url "api_groupes_list" %}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify({ classe_id: classe_id, nom: nom })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) { showToast('Groupe créé.'); setTimeout(() => location.reload(), 600); }
+    else { showToast(data.message || 'Erreur.', 'error'); }
+  })
+  .catch(() => showToast('Erreur réseau.', 'error'));
+});
+
+// ── Affecter Groupe ──
+function affecterGroupe(userId) {
+  const select = document.getElementById('groupe-select-' + userId);
+  const groupeId = select.value || null;
+  fetch('{% url "api_affecter_groupe" %}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify({ user_id: userId, groupe_id: groupeId })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) { showToast(data.message); setTimeout(() => location.reload(), 600); }
+    else { showToast(data.message || 'Erreur.', 'error'); }
+  })
+  .catch(() => showToast('Erreur réseau.', 'error'));
+}
+
+</script>
+{% endblock %}
